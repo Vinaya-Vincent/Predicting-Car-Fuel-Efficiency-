@@ -1,0 +1,206 @@
+---
+title: "Predicting Car Fuel Efficiency Using Multiple Linear Regression"
+author: "Vinaya Vincent"
+date: "2025-02-17"
+output: word_document
+---
+
+# Introduction
+
+Fuel efficiency is a crucial factor for vehicle buyers and manufacturers. Predicting a car's miles per gallon (MPG) based on its characteristics can help consumers make informed decisions and assist automakers in designing more efficient vehicles. This study applies multiple linear regression to predict fuel efficiency using historical automobile data.
+
+# Objective
+
+The objective of this study is to analyze the key factors influencing a car’s fuel efficiency using multiple linear regression. By evaluating variables such as weight, horsepower, engine displacement, number of cylinders, acceleration, and model year, we aim to determine their impact on miles per gallon (MPG). This analysis will help in identifying the most significant predictors of fuel economy, allowing automakers and consumers to make data-driven decisions. The insights gained from this study can be used to improve vehicle design, enhance fuel efficiency, and support sustainable transportation initiatives.
+
+# Data Description
+
+The dataset used in this analysis is the Auto MPG dataset, originally from the UCI Machine Learning Repository and available on Kaggle. It consists of 398 rows and 9 columns representing vehicle specifications. The key variables include:
+
+mpg (Target variable): Miles per gallon.
+
+cylinders: Number of cylinders in the car engine.
+
+displacement: Engine displacement (cubic inches).
+
+horsepower: Engine power (some missing values need handling).
+
+weight: Vehicle weight (in lbs).
+
+acceleration: Time taken to accelerate from 0 to 60 mph (seconds).
+
+model year: Manufacturing year.
+
+origin: Encoded categorical variable (1 = USA, 2 = Europe, 3 = Asia).
+
+car name: Name of the vehicle (not useful for regression).
+
+## Data Source
+
+Kaggle Dataset
+https://www.kaggle.com/datasets/uciml/autompg-dataset
+
+## Key Features
+
+### Numerical Variables:
+
+mpg: Miles per gallon (Target variable) (9.0 - 46.6 MPG)
+cylinders: Number of cylinders (3 - 8 cylinders)
+displacement: Engine displacement in cubic inches (68.0 - 455.0)
+horsepower: Engine power (Needs conversion from object to numeric) (94 unique values)
+weight: Vehicle weight in pounds (1613 - 5140 lbs)
+acceleration: Time taken to accelerate from 0 to 60 mph (8.0 - 24.8 seconds)
+model year: Year of manufacture (1970 - 1982)
+origin: Region of manufacture (1 = USA, 2 = Europe, 3 = Asia)
+
+### Categorical Variables (Encoded for Analysis):
+horsepower: Requires conversion from categorical to numerical (94 unique values)
+car name: Vehicle model name (305 unique values, not useful for regression)
+
+# Problem Statement
+
+The goal is to build a multiple linear regression model that predicts MPG (fuel efficiency) based on the car's features. This will help analyze which factors significantly impact fuel economy.
+
+# Data Analysis and Model Implementation in Python
+
+Below is the python code used to preprocess the data,train the model, and evaluate its performance:
+
+## Import necessary libraries
+
+```{python}
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+```
+
+## Load dataset
+
+```{python}
+df = pd.read_csv("C:\\Users\\VINAYA\\Downloads\\auto-mpg.csv")
+print(df)
+```
+
+## Convert 'horsepower' to numeric, handling missing values
+
+```{python}
+df["horsepower"] = pd.to_numeric(df["horsepower"], errors="coerce")
+df.loc[:, "horsepower"] = df["horsepower"].fillna(df["horsepower"].median())
+
+```
+
+## Drop 'car name' column since it's not needed for regression
+
+```{python}
+df.drop(columns=["car name"], inplace=True)
+```
+
+## Define target (y) and features (X)
+```{python}
+y = df["mpg"]
+X = df.drop(columns=["mpg"])
+```
+
+## Split data into training and testing sets
+```{python}
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+```
+
+## Train the regression model
+```{python}
+model = LinearRegression()
+model.fit(X_train, y_train)
+```
+
+## Make predictions
+```{python}
+y_pred = model.predict(X_test)
+```
+
+## Evaluate the model
+```{python}
+r2 = r2_score(y_test, y_pred)
+mae = mean_absolute_error(y_test, y_pred)
+rmse = np.sqrt(mean_squared_error(y_test, y_pred))
+print(f"R-squared: {r2:.4f}")
+print(f"Mean Absolute Error: {mae:.2f}")
+print(f"Root Mean Squared Error: {rmse:.2f}")
+
+```
+
+
+## Visualizing actual vs predicted MPG values
+```{python}
+plt.figure(figsize=(8,6))
+sns.scatterplot(x=y_test, y=y_pred, label="Data Points")
+sns.regplot(x=y_test, y=y_pred, scatter=False, color='red', label="Regression Line")
+plt.xlabel("Actual MPG")
+plt.ylabel("Predicted MPG")
+plt.title("Actual vs Predicted MPG with Regression Line")
+plt.legend()
+plt.show()
+
+# Generating a sample correlation matrix for heatmap
+# Replace 'df' with your actual dataset
+correlation_matrix = df.corr()
+
+plt.figure(figsize=(8, 6))
+sns.heatmap(correlation_matrix, annot=True, cmap="coolwarm", fmt=".2f", linewidths=0.5)
+plt.title("Feature Correlation Heatmap")
+plt.show()
+```
+
+# Interpretations
+
+Model Performance: The R-squared value is 0.848, indicating that 84.8% of the variance in fuel efficiency is explained by the model. This suggests a strong predictive capability.
+
+Key Factors Influencing MPG:
+
+Weight: Heavier cars tend to have lower MPG.
+
+Cylinders & Displacement: Larger engines with more cylinders consume more fuel.
+
+Horsepower: Higher horsepower generally reduces MPG.
+
+Model Year: Newer cars tend to be more fuel-efficient due to advancements in technology.
+
+# Errors & Limitations:
+
+The dataset has some missing values in 'horsepower', which were replaced with the median.
+
+The model assumes a linear relationship between variables, which may not always hold.
+
+# Why we use Multiple Linear Regression Model (MLRM)?
+
+Multiple Linear Regression (MLR) is chosen for this study because it effectively analyzes the impact of multiple factors on fuel efficiency (MPG). Unlike Simple Linear Regression (SLR), which considers only one predictor, MLR provides a more comprehensive understanding of how various independent variables—such as weight, horsepower, engine displacement, cylinders, acceleration, and model year—collectively influence fuel economy.
+
+## Reasons:
+
+Considers Multiple Factors: Helps in understanding how various vehicle characteristics together impact fuel efficiency.
+Improves Prediction Accuracy: Provides better estimates of MPG compared to single-variable models.
+Quantifies Influence of Each Variable: Identifies which features contribute most to fuel consumption.
+Supports Decision-Making: Helps manufacturers and consumers make informed choices about vehicle design and selection.
+
+# Suggestions
+
+Reducing Vehicle Weight: Since weight negatively affects fuel efficiency, manufacturers can focus on lightweight materials and aerodynamic designs.
+Engine Optimization: Lower displacement engines with improved efficiency can enhance MPG without compromising performance.
+Fuel-Efficient Technologies: Encouraging the use of hybrid and electric vehicles can significantly improve overall efficiency.
+Policy and Consumer Awareness: Promoting fuel-efficient models through incentives and consumer education can drive better choices for sustainability.
+
+# Conclusion
+
+This study successfully applied a Multiple Linear Regression Model (MLRM) to analyze the key factors influencing a vehicle’s fuel efficiency (MPG). The results indicate that vehicle weight, engine displacement, number of cylinders, and horsepower are the most significant factors affecting fuel economy. Heavier cars and those with larger engines tend to have lower MPG, whereas newer models generally exhibit better efficiency due to advancements in automotive technology.
+
+The model demonstrated strong predictive capability, with an R-squared value of 0.848, meaning that approximately 84.8% of the variation in MPG can be explained by the selected features. However, some limitations exist, such as missing values in the dataset and the assumption of a purely linear relationship between variables.
+
+These insights can guide automakers, policymakers, and consumers in making informed decisions regarding vehicle design, fuel-efficient technologies, and regulatory policies. Future studies can incorporate non-linear models and additional factors such as driving behavior and fuel type to enhance predictive accuracy. Ultimately, this research contributes to the ongoing efforts to develop more fuel-efficient and environmentally friendly vehicles.
+
+# References
+
+Dataset Source: Kaggle - Used Cars Price Prediction
+
